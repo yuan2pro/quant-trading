@@ -28,32 +28,70 @@ function Dashboard() {
   const [tradeStats, setTradeStats] = useState(null)
   const [equityCurve, setEquityCurve] = useState([])
   
-  // 实时新闻数据
-  const [newsList, setNewsList] = useState([])
-  const [newsLoading, setNewsLoading] = useState(false)
+  // 实时新闻数据（示例）
+  const [newsList, setNewsList] = useState([
+    {
+      id: 1,
+      time: '09:35',
+      title: '工信部：加快人工智能与制造业深度融合',
+      source: '新华社',
+      impact: 'positive',
+      symbols: ['601138.SH', '300750.SZ'],
+      content: '工业和信息化部今日发布指导意见，提出加快人工智能技术在制造业的应用...'
+    },
+    {
+      id: 2,
+      time: '09:28',
+      title: '贵州茅台发布 2025 年业绩预告',
+      source: '公司公告',
+      impact: 'positive',
+      symbols: ['600519.SH'],
+      content: '贵州茅台公告显示，2025 年预计实现净利润同比增长 18%...'
+    },
+    {
+      id: 3,
+      time: '09:15',
+      title: '美联储维持利率不变',
+      source: '路透社',
+      impact: 'neutral',
+      symbols: [],
+      content: '美联储宣布维持联邦基金利率目标区间不变，符合市场预期...'
+    },
+    {
+      id: 4,
+      time: '09:05',
+      title: '宁德时代获得新电池技术专利',
+      source: '证券时报',
+      impact: 'positive',
+      symbols: ['300750.SZ'],
+      content: '宁德时代宣布获得固态电池新技术专利，能量密度提升 30%...'
+    },
+    {
+      id: 5,
+      time: '08:50',
+      title: '比亚迪 2 月销量同比增长 45%',
+      source: '公司公告',
+      impact: 'positive',
+      symbols: ['002594.SZ'],
+      content: '比亚迪发布 2 月产销快报，新能源汽车销量同比增长 45%...'
+    },
+    {
+      id: 6,
+      time: '08:30',
+      title: '央行开展 1000 亿元逆回购操作',
+      source: '央行',
+      impact: 'neutral',
+      symbols: ['601318.SH', '600036.SH'],
+      content: '中国人民银行今日开展 1000 亿元 7 天期逆回购操作...'
+    }
+  ])
 
   useEffect(() => {
     fetchDashboardData()
-    fetchNews()
     // 每 30 秒刷新一次
-    const interval = setInterval(() => {
-      fetchDashboardData()
-      fetchNews()
-    }, 30000)
+    const interval = setInterval(fetchDashboardData, 30000)
     return () => clearInterval(interval)
   }, [])
-
-  const fetchNews = async () => {
-    try {
-      setNewsLoading(true)
-      const res = await axios.get(`${API_BASE}/news/`)
-      setNewsList(res.data)
-      setNewsLoading(false)
-    } catch (error) {
-      console.error('获取新闻失败:', error)
-      setNewsLoading(false)
-    }
-  }
 
   const fetchDashboardData = async () => {
     try {
@@ -274,9 +312,11 @@ function Dashboard() {
             </div>
           </Card>
         </Col>
-        
-        {/* 实时新闻 */}
-        <Col xs={24} lg={8}>
+      </Row>
+
+      {/* 实时新闻 */}
+      <Row gutter={16} style={{ marginTop: 16 }}>
+        <Col xs={24}>
           <Card 
             title={
               <Space>
@@ -289,12 +329,10 @@ function Dashboard() {
                 查看更多
               </Button>
             }
-            loading={newsLoading}
           >
-            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-              <Timeline
-                style={{ maxWidth: '100%' }}
-                items={newsList.map((news) => ({
+            <Timeline
+              style={{ maxWidth: '100%' }}
+              items={newsList.map((news) => ({
                 key: news.id,
                 color: getImpactColor(news.impact),
                 dot: news.impact === 'positive' ? '🟢' : news.impact === 'negative' ? '🔴' : '🔵',
