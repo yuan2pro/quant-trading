@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Card, Row, Col, Statistic, Table, Tag, Space, Typography } from 'antd'
+import { Card, Row, Col, Statistic, Table, Tag, Space, Typography, Timeline, Button, Badge, List, message } from 'antd'
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 import axios from 'axios'
@@ -27,6 +27,64 @@ function Dashboard() {
   const [positionSummary, setPositionSummary] = useState(null)
   const [tradeStats, setTradeStats] = useState(null)
   const [equityCurve, setEquityCurve] = useState([])
+  
+  // 实时新闻数据（示例）
+  const [newsList, setNewsList] = useState([
+    {
+      id: 1,
+      time: '09:35',
+      title: '工信部：加快人工智能与制造业深度融合',
+      source: '新华社',
+      impact: 'positive',
+      symbols: ['601138.SH', '300750.SZ'],
+      content: '工业和信息化部今日发布指导意见，提出加快人工智能技术在制造业的应用...'
+    },
+    {
+      id: 2,
+      time: '09:28',
+      title: '贵州茅台发布 2025 年业绩预告',
+      source: '公司公告',
+      impact: 'positive',
+      symbols: ['600519.SH'],
+      content: '贵州茅台公告显示，2025 年预计实现净利润同比增长 18%...'
+    },
+    {
+      id: 3,
+      time: '09:15',
+      title: '美联储维持利率不变',
+      source: '路透社',
+      impact: 'neutral',
+      symbols: [],
+      content: '美联储宣布维持联邦基金利率目标区间不变，符合市场预期...'
+    },
+    {
+      id: 4,
+      time: '09:05',
+      title: '宁德时代获得新电池技术专利',
+      source: '证券时报',
+      impact: 'positive',
+      symbols: ['300750.SZ'],
+      content: '宁德时代宣布获得固态电池新技术专利，能量密度提升 30%...'
+    },
+    {
+      id: 5,
+      time: '08:50',
+      title: '比亚迪 2 月销量同比增长 45%',
+      source: '公司公告',
+      impact: 'positive',
+      symbols: ['002594.SZ'],
+      content: '比亚迪发布 2 月产销快报，新能源汽车销量同比增长 45%...'
+    },
+    {
+      id: 6,
+      time: '08:30',
+      title: '央行开展 1000 亿元逆回购操作',
+      source: '央行',
+      impact: 'neutral',
+      symbols: ['601318.SH', '600036.SH'],
+      content: '中国人民银行今日开展 1000 亿元 7 天期逆回购操作...'
+    }
+  ])
 
   useEffect(() => {
     fetchDashboardData()
@@ -57,6 +115,35 @@ function Dashboard() {
       console.error('获取数据失败:', error)
       setLoading(false)
     }
+  }
+
+  const handleAddSymbol = async (symbolCode) => {
+    try {
+      await axios.post(`${API_BASE}/market/symbols/`, {
+        symbol: symbolCode,
+        market_type: symbolCode.includes('.SH') || symbolCode.includes('.SZ') ? 'A 股' : '美股',
+        is_active: true
+      })
+      message.success(`已添加 ${symbolCode} 到标的列表`)
+    } catch (error) {
+      if (error.response?.status === 400) {
+        message.info(`${symbolCode} 已在标的列表中`)
+      } else {
+        message.error('添加失败')
+      }
+    }
+  }
+
+  const getImpactColor = (impact) => {
+    if (impact === 'positive') return 'green'
+    if (impact === 'negative') return 'red'
+    return 'blue'
+  }
+
+  const getImpactText = (impact) => {
+    if (impact === 'positive') return '利好'
+    if (impact === 'negative') return '利空'
+    return '中性'
   }
 
   const generateEquityCurve = (currentEquity) => {
@@ -223,6 +310,71 @@ function Dashboard() {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* 实时新闻 */}
+      <Row gutter={16} style={{ marginTop: 16 }}>
+        <Col xs={24}>
+          <Card 
+            title={
+              <Space>
+                <Badge count={newsList.length} overflowCount={99} style={{ backgroundColor: '#52c41a' }} />
+                <span>📰 实时新闻</span>
+              </Space>
+            }
+            extra={
+              <Button size="small" onClick={() => window.location.href='/logs'}>
+                查看更多
+              </Button>
+            }
+          >
+            <Timeline
+              style={{ maxWidth: '100%' }}
+              items={newsList.map((news) => ({
+                key: news.id,
+                color: getImpactColor(news.impact),
+                dot: news.impact === 'positive' ? '🟢' : news.impact === 'negative' ? '🔴' : '🔵',
+                children: (
+                  <Card size="small" style={{ marginBottom: 8, background: 'rgba(123, 44, 191, 0.05)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                          <Text strong style={{ fontSize: 14, color: getImpactColor(news.impact) }}>
+                            {news.time}
+                          </Text>
+                          <Tag color={getImpactColor(news.impact)}>
+                            {getImpactText(news.impact)}
+                          </Tag>
+                          <Tag color="default">{news.source}</Tag>
+                        </div>
+                        <Text style={{ fontSize: 14, lineHeight: 1.6 }}>{news.title}</Text>
+                        {news.content && (
+                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 4 }}>
+                            {news.content}
+                          </Text>
+                        )}
+                      </div>
+                    </div>
+                    {news.symbols && news.symbols.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                        {news.symbols.map((symbol, idx) => (
+                          <Tag
+                            key={idx}
+                            color="purple"
+                            style={{ cursor: 'pointer' }}
+                            onClick={() => handleAddSymbol(symbol)}
+                          >
+                            + {symbol}
+                          </Tag>
+                        ))}
+                      </div>
+                    )}
+                  </Card>
+                ),
+              }))}
+            />
           </Card>
         </Col>
       </Row>
