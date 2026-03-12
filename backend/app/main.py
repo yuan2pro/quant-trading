@@ -9,7 +9,7 @@ import sys
 
 from app.database import engine, get_db
 from app.models import Base
-from app.api import strategies, trading, backtest, market_data, positions, account, exchanges, monitor, logs, notifications, data_sources, ai_config, settings
+from app.api import strategies, trading, backtest, market_data, positions, account, exchanges, monitor, logs, notifications, data_sources, ai_config, settings, news
 
 # 配置日志
 logger.remove()
@@ -69,6 +69,7 @@ app.include_router(notifications.router, prefix="/api/notifications", tags=["通
 app.include_router(data_sources.router, prefix="/api/data-sources", tags=["数据源管理"])
 app.include_router(ai_config.router, prefix="/api/ai-configs", tags=["AI 配置管理"])
 app.include_router(settings.router, prefix="/api", tags=["系统设置"])
+app.include_router(news.router, prefix="/api/news", tags=["新闻资讯"])
 
 @app.get("/")
 async def root():
