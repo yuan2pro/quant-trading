@@ -1,190 +1,59 @@
 """
-新闻 API - 获取实时财经新闻
+新闻 API - 从数据库获取财经新闻
 """
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
-import requests
-import random
+from app.database import get_db
 
 router = APIRouter()
 
 @router.get("/")
-async def get_news(limit: int = 20):
-    """获取实时财经新闻"""
+async def get_news(limit: int = 50, db: Session = Depends(get_db)):
+    """获取实时财经新闻（从数据库）"""
     try:
-        # 使用多个新闻源
-        news_sources = [
-            # 新浪财经 API
-            {
-                'url': 'https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2509&k=&num=50&page=1&r=0.1',
-                'parser': parse_sina_news
-            },
-            # 东方财富 API
-            {
-                'url': 'https://api.eastmoney.com/api/data/get?callback=jQuery&reportName=RPTA_WEB_NEWS_FAST&columns=ALL&filter=(ISDISPLAY=1)&sortTypes=-1&sortColumns=ONTIME&source=WEB&client=WEB&pn=1&pz=50',
-                'parser': parse_eastmoney_news
+        from app.models import text
+        
+        # 从数据库获取 24 小时内的新闻
+        result = db.execute(
+            text("""
+                SELECT id, title, content, source, url, impact, symbols, publish_time
+                FROM news
+                WHERE publish_time >= NOW() - INTERVAL '24 hours'
+                ORDER BY publish_time DESC
+                LIMIT :limit
+            """),
+            {'limit': limit}
+        )
+        
+        rows = result.fetchall()
+        
+        news_list = []
+        for row in rows:
+            news_item = {
+                'id': str(row.id),
+                'time': row.publish_time.strftime('%H:%M') if row.publish_time else datetime.now().strftime('%H:%M'),
+                'title': row.title,
+                'source': row.source,
+                'impact': row.impact,
+                'symbols': row.symbols or [],
+                'content': row.content or '',
+                'url': row.url or ''
             }
-        ]
+            news_list.append(news_item)
         
-        all_news = []
+        # 如果数据库没有数据，返回备用新闻
+        if not news_list:
+            news_list = get_fallback_news()
         
-        # 尝试从多个源获取新闻
-        for source in news_sources:
-            try:
-                headers = {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                    'Referer': 'https://finance.sina.com.cn/'
-                }
-                resp = requests.get(source['url'], headers=headers, timeout=5)
-                if resp.status_code == 200:
-                    news_items = source['parser'](resp.text)
-                    all_news.extend(news_items)
-            except Exception as e:
-                continue
-        
-        # 如果 API 都失败了，返回一些基础新闻
-        if not all_news:
-            all_news = get_fallback_news()
-        
-        # 按时间排序，取最新的 limit 条
-        all_news.sort(key=lambda x: x.get('time', ''), reverse=True)
-        
-        return all_news[:limit]
+        return news_list
         
     except Exception as e:
         # 返回备用新闻
         return get_fallback_news()[:limit]
 
-def parse_sina_news(html):
-    """解析新浪财经新闻"""
-    import json
-    import re
-    from datetime import datetime
-    try:
-        # 提取 JSON 数据
-        match = re.search(r'\{.*\}', html)
-        if not match:
-            return []
-        
-        data = json.loads(match.group())
-        result = data.get('result', {})
-        data_list = result.get('data', [])
-        
-        news_items = []
-        for item in data_list:
-            try:
-                # 使用真实的发布时间
-                ctime = item.get('ctime', 0)
-                if ctime:
-                    pub_time = datetime.fromtimestamp(ctime)
-                    # 转换为 UTC+8 时间
-                    from datetime import timezone, timedelta
-                    pub_time = pub_time.replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=8)))
-                    time_str = pub_time.strftime('%H:%M')
-                else:
-                    time_str = datetime.now().strftime('%H:%M')
-                
-                # 判断影响
-                title = item.get('title', '')
-                impact = 'neutral'
-                if any(word in title for word in ['上涨', '利好', '增长', '突破', '新高']):
-                    impact = 'positive'
-                elif any(word in title for word in ['下跌', '利空', '下滑', '暴跌', '新低']):
-                    impact = 'negative'
-                
-                # 提取股票代码
-                symbols = extract_symbols(title)
-                
-                news_items.append({
-                    'id': item.get('id', ''),
-                    'time': time_str,
-                    'title': title,
-                    'source': '新浪财经',
-                    'impact': impact,
-                    'symbols': symbols,
-                    'content': item.get('intro', '')[:100] if item.get('intro') else '',
-                    'url': item.get('url', '')
-                })
-            except:
-                continue
-        
-        return news_items
-    except:
-        return []
-
-def parse_eastmoney_news(html):
-    """解析东方财富新闻"""
-    import json
-    import re
-    from datetime import datetime, timezone, timedelta
-    try:
-        # 提取 JSON 数据（去掉 jQuery 包装）
-        match = re.search(r'\{.*\}', html)
-        if not match:
-            return []
-        
-        data = json.loads(match.group())
-        result = data.get('result', {})
-        data_list = result.get('data', [])
-        
-        news_items = []
-        for item in data_list:
-            try:
-                # 使用真实的发布时间
-                ontime_str = item.get('ONTIME', '')
-                if ontime_str:
-                    pub_time = datetime.strptime(ontime_str, '%Y-%m-%d %H:%M:%S')
-                    # 转换为 UTC+8 时间
-                    pub_time = pub_time.replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=8)))
-                    time_str = pub_time.strftime('%H:%M')
-                else:
-                    time_str = datetime.now().strftime('%H:%M')
-                
-                title = item.get('TITLE', '')
-                impact = 'neutral'
-                if any(word in title for word in ['上涨', '利好', '增长', '突破']):
-                    impact = 'positive'
-                elif any(word in title for word in ['下跌', '利空', '下滑', '暴跌']):
-                    impact = 'negative'
-                
-                symbols = extract_symbols(title)
-                
-                news_items.append({
-                    'id': item.get('ID', ''),
-                    'time': time_str,
-                    'title': title,
-                    'source': '东方财富',
-                    'impact': impact,
-                    'symbols': symbols,
-                    'content': item.get('ABSTRACT', '')[:100] if item.get('ABSTRACT') else '',
-                    'url': f"https://www.eastmoney.com/a/{item.get('ID', '')}.html"
-                })
-            except:
-                continue
-        
-        return news_items
-    except:
-        return []
-
-def extract_symbols(text):
-    """从新闻标题中提取股票代码"""
-    import re
-    symbols = []
-    
-    # A 股代码匹配
-    sh_matches = re.findall(r'(\d{6})SH', text)
-    sz_matches = re.findall(r'(\d{6})SZ', text)
-    
-    for code in sh_matches:
-        symbols.append(f'{code}.SH')
-    for code in sz_matches:
-        symbols.append(f'{code}.SZ')
-    
-    # 如果没有找到代码，返回空列表
-    return symbols[:3]  # 最多返回 3 个股票
-
 def get_fallback_news():
-    """备用新闻（当 API 都失败时）"""
+    """备用新闻（当数据库无数据时）"""
     from datetime import datetime, timezone, timedelta
     
     # 使用 UTC+8 时间
