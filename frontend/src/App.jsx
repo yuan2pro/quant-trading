@@ -31,6 +31,7 @@ import Symbols from './pages/Symbols'
 import Notifications from './pages/Notifications'
 import DataSources from './pages/DataSources'
 import AIConfig from './pages/AIConfig'
+import AIChat from './pages/AIChat'
 
 const { Header, Content, Sider } = Layout
 
@@ -56,6 +57,7 @@ function AppContent() {
     { key: 'symbols', icon: <WalletOutlined />, label: t('Symbols'), link: '/symbols' },
     { key: 'data-sources', icon: <ApiOutlined />, label: t('Data Sources'), link: '/data-sources' },
     { key: 'ai-config', icon: <RobotOutlined />, label: t('AI Config'), link: '/ai-config' },
+    { key: 'ai-chat', icon: <RobotOutlined />, label: 'AI 聊天', link: '/ai-chat' },
     { key: 'notifications', icon: <BellOutlined />, label: t('Notifications'), link: '/notifications' },
     { key: 'exchanges', icon: <SwapOutlined />, label: t('Exchanges'), link: '/exchanges' },
     { key: 'strategies', icon: <ExperimentOutlined />, label: t('Strategies'), link: '/strategies' },
@@ -233,6 +235,7 @@ function AppContent() {
               <Route path="/symbols" element={<Symbols />} />
               <Route path="/data-sources" element={<DataSources />} />
               <Route path="/ai-config" element={<AIConfig />} />
+              <Route path="/ai-chat" element={<AIChat />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/exchanges" element={<Exchanges />} />
               <Route path="/strategies" element={<Strategies />} />

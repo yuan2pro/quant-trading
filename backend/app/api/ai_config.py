@@ -291,3 +291,62 @@ async def get_default_ai_config(db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="没有可用的 AI 配置")
     
     return config
+
+class ChatRequest(BaseModel):
+    messages: List[Dict[str, str]]  # [{role: "user", content: "hello"}, ...]
+
+@router.post("/{config_id}/chat")
+async def chat(
+    config_id: int,
+    request: ChatRequest,
+    db: Session = Depends(get_db)
+):
+    """与 AI 聊天"""
+    import requests
+    
+    db_config = db.query(AIConfigModel).filter(AIConfigModel.id == config_id).first()
+    if not db_config:
+        raise HTTPException(status_code=404, detail="配置不存在")
+    
+    if not db_config.is_active:
+        raise HTTPException(status_code=400, detail="该配置已禁用")
+    
+    try:
+        api_key = db_config.config_data.get('api_key', '')
+        base_url = db_config.config_data.get('base_url', '')
+        models = db_config.config_data.get('models', [])
+        model = models[0] if models else 'gpt-3.5-turbo'  # 默认使用第一个模型
+        
+        # 构建请求
+        chat_url = f"{base_url}/chat/completions"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}"
+        }
+        
+        payload = {
+            "model": model,
+            "messages": request.messages,
+            "temperature": 0.7,
+            "max_tokens": 2048
+        }
+        
+        # 发送请求
+        resp = requests.post(chat_url, json=payload, headers=headers, timeout=60)
+        resp.raise_for_status()
+        
+        result = resp.json()
+        response_content = result['choices'][0]['message']['content']
+        
+        return {
+            "response": response_content,
+            "model": model,
+            "usage": result.get('usage', {})
+        }
+        
+    except requests.exceptions.Timeout:
+        raise HTTPException(status_code=500, detail="请求超时，请重试")
+    except requests.exceptions.RequestException as e:
+        raise HTTPException(status_code=500, detail=f"请求失败：{str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"聊天失败：{str(e)}")
