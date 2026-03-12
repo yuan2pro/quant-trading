@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 数据库
+  db:
+    image: postgres:15
+    container_name: quant-db
+    environment:
+      POSTGRES_DB: quant_trading
+      POSTGRES_USER: quant
+      POSTGRES_PASSWORD: quant123
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+    networks:
+      - quant-network
+    restart: unless-stopped
+
+  # 后端 API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: quant-backend
+    environment:
+      DATABASE_URL: postgresql://quant:quant123@db:5432/quant_trading
+      TRADING_MODE: simulation  # simulation 或 live
+      API_KEY_FILE: /app/.env
+    volumes:
+      - ./backend:/app
+      - ./backend/logs:/app/logs:rw
+      - /nas/teslamate:/nas/teslamate:ro
+    ports:
+      - "8001:8000"
+    depends_on:
+      - db
+    networks:
+      - quant-network
+    restart: unless-stopped
+
+  # 前端 Web
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: quant-frontend
+    ports:
+      - "3001:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    networks:
+      - quant-network
+    restart: unless-stopped
+
+  # 数据采集服务
+  data-collector:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: quant-collector
+    command: python -m app.services.data_collector
+    environment:
+      DATABASE_URL: postgresql://quant:quant123@db:5432/quant_trading
+    volumes:
+      - ./backend:/app
+      - /home/n100/.openclaw/workspace/scripts:/workspace/scripts:ro
+    depends_on:
+      - db
+    networks:
+      - quant-network
+    restart: unless-stopped
+
+  # 价格监控服务
+  price-monitor:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: quant-monitor
+    command: python -m app.services.price_monitor
+    environment:
+      DATABASE_URL: postgresql://quant:quant123@db:5432/quant_trading
+      MONITOR_INTERVAL: 30  # 监控间隔（秒）
+    volumes:
+      - ./backend:/app
+      - ./backend/logs:/app/logs:rw
+    depends_on:
+      - db
+      - backend
+    networks:
+      - quant-network
+    restart: unless-stopped
+
+networks:
+  quant-network:
+    driver: bridge

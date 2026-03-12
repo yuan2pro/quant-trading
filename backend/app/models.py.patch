@@ -1,0 +1,22 @@
+# 在 models.py 中添加新的 SymbolMonitor 模型
+
+class SymbolMonitor(Base):
+    """监控标的配置 - 支持一只股票多个策略"""
+    __tablename__ = "symbol_monitors"
+    
+    id = Column(Integer, primary_key=True)
+    symbol_id = Column(Integer, ForeignKey("symbols.id"), nullable=False)
+    strategy_id = Column(Integer, ForeignKey("strategies.id"), nullable=False)
+    config_id = Column(Integer, ForeignKey("trading_configs.id"), nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # 关系
+    symbol = relationship("Symbol", backref="monitors")
+    strategy = relationship("Strategy", backref="symbol_monitors")
+    config = relationship("TradingConfig", backref="symbol_monitors")
+    
+    __table_args__ = (
+        UniqueConstraint('symbol_id', 'strategy_id', name='uq_symbol_strategy'),
+    )

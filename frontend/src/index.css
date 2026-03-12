@@ -1,0 +1,1016 @@
+/* 多主题支持 - 使用 CSS 变量 */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  /* 默认主题：赛博朋克 */
+  --primary-color: #00f5ff;
+  --secondary-color: #7b2cbf;
+  --accent-color: #ff006e;
+  --background-color: #12121a;
+  --card-color: #1e1e2f;
+  --text-color: #ffffff;
+  --border-color: rgba(123, 44, 191, 0.3);
+  
+  /* 渐变 */
+  --gradient-primary: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+  --gradient-cyber: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 50%, var(--primary-color) 100%);
+  
+  /* 发光效果 */
+  --glow-primary: 0 0 10px rgba(var(--secondary-color), 0.5), 0 0 20px rgba(var(--secondary-color), 0.3);
+  --glow-accent: 0 0 10px rgba(var(--accent-color), 0.5), 0 0 20px rgba(var(--accent-color), 0.3);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+  background: var(--background-color) !important;
+  color: var(--text-color) !important;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body * {
+  color: inherit !important;
+}
+
+/* 背景网格效果 */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    linear-gradient(rgba(123, 44, 191, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(123, 44, 191, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Ant Design 组件使用主题变量 */
+.ant-layout, .ant-layout-content, .ant-layout-header, .ant-layout-sider {
+  background: var(--background-color) !important;
+}
+
+.ant-card {
+  background: var(--card-color) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cyber-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gradient-purple);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cyber-purple-light);
+}
+
+/* Ant Design 覆盖 - 强制深色主题 */
+* {
+  color-scheme: dark !important;
+}
+
+html, body {
+  background: var(--cyber-black) !important;
+  color: #fff !important;
+}
+
+.ant-layout, .ant-layout-content, .ant-layout-header {
+  background: var(--cyber-black) !important;
+  color: #fff !important;
+}
+
+/* 强制所有文字为白色 */
+body, div, span, p, a, h1, h2, h3, h4, h5, h6, ul, li, td, th, table, button, input, select {
+  color: #fff !important;
+}
+
+.ant-layout-sider {
+  background: var(--cyber-dark) !important;
+  border-right: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+}
+
+.ant-layout-sider-trigger {
+  background: var(--cyber-purple-dark) !important;
+  color: #fff !important;
+}
+
+.ant-menu {
+  background: var(--cyber-dark) !important;
+  border-inline-end: none !important;
+}
+
+.ant-menu-dark, .ant-menu.ant-menu-dark {
+  background: var(--cyber-dark) !important;
+}
+
+.ant-menu-dark .ant-menu-item, .ant-menu-dark .ant-menu-submenu-title {
+  color: #e0e0e0 !important;
+}
+
+.ant-menu-dark .ant-menu-item:hover {
+  background: rgba(123, 44, 191, 0.3) !important;
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-menu-dark .ant-menu-item-selected {
+  background: var(--gradient-purple) !important;
+  color: #fff !important;
+  font-weight: bold !important;
+}
+
+.ant-menu-dark .ant-menu-item-active {
+  background: rgba(123, 44, 191, 0.2) !important;
+}
+
+.ant-card {
+  background: rgba(18, 18, 26, 0.95) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+  backdrop-filter: blur(10px);
+  color: #e0e0e0 !important;
+}
+
+.ant-card-head {
+  border-bottom: 1px solid rgba(123, 44, 191, 0.5) !important;
+  background: rgba(123, 44, 191, 0.15) !important;
+  font-family: 'Orbitron', sans-serif !important;
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-card-body {
+  color: #e0e0e0 !important;
+}
+
+.ant-statistic {
+  color: #e0e0e0 !important;
+}
+
+.ant-statistic-title {
+  color: var(--cyber-purple-light) !important;
+  font-family: 'Orbitron', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+}
+
+.ant-statistic-content {
+  color: var(--cyber-cyan) !important;
+  font-family: 'Orbitron', sans-serif !important;
+  text-shadow: var(--glow-cyan);
+  font-weight: 700 !important;
+}
+
+.ant-btn {
+  font-family: 'Orbitron', sans-serif !important;
+}
+
+.ant-btn-primary {
+  background: var(--gradient-purple) !important;
+  border: none !important;
+  box-shadow: var(--glow-purple) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.ant-btn-primary:hover {
+  background: var(--cyber-purple-light) !important;
+  box-shadow: 0 0 20px rgba(123, 44, 191, 0.8) !important;
+}
+
+.ant-btn-default {
+  background: transparent !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-btn-default:hover {
+  background: rgba(123, 44, 191, 0.2) !important;
+  border-color: var(--cyber-purple) !important;
+  color: #fff !important;
+}
+
+.ant-table-wrapper {
+  color: #fff !important;
+}
+
+.ant-table {
+  color: #fff !important;
+  background: transparent !important;
+  font-size: 14px !important;
+}
+
+/* 移动端适配优化 */
+@media (max-width: 768px) {
+  /* 表格横向滚动 */
+  .ant-table-wrapper {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  
+  .ant-table {
+    font-size: 12px !important;
+    min-width: 100% !important;
+  }
+  
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    padding: 8px 6px !important;
+    white-space: nowrap !important;
+  }
+  
+  /* 统计卡片 */
+  .ant-statistic-title {
+    font-size: 12px !important;
+  }
+  
+  .ant-statistic-content {
+    font-size: 16px !important;
+  }
+  
+  /* 按钮优化 */
+  .ant-btn {
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+  }
+  
+  .ant-btn-sm {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+  }
+  
+  /* 表单输入框 */
+  .ant-input, .ant-input-affix-wrapper,
+  .ant-select-selector,
+  .ant-picker {
+    font-size: 14px !important;
+    padding: 6px 10px !important;
+  }
+  
+  /* 模态框优化 */
+  .ant-modal {
+    top: 10px !important;
+    margin: 0 8px !important;
+    max-width: calc(100% - 16px) !important;
+  }
+  
+  .ant-modal-body {
+    padding: 16px !important;
+  }
+  
+  /* 卡片间距 */
+  .ant-card {
+    margin-bottom: 12px !important;
+  }
+  
+  /* 行动栏优化 */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px !important;
+  }
+  
+  .action-bar .ant-btn {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+/* 表格容器支持横向滚动 */
+.ant-table-container {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.ant-table-thead > tr > th {
+  background: rgba(123, 44, 191, 0.3) !important;
+  border-bottom: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: var(--cyber-cyan) !important;
+  font-family: 'Orbitron', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid rgba(123, 44, 191, 0.2) !important;
+  color: #fff !important;
+  background: transparent !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: rgba(123, 44, 191, 0.2) !important;
+}
+
+.ant-table-empty .ant-table-tbody > tr:first-child > td {
+  background: rgba(18, 18, 26, 0.5) !important;
+  color: #fff !important;
+}
+
+.ant-table-placeholder {
+  background: rgba(18, 18, 26, 0.5) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.ant-table-cell-scrollbar {
+  background: rgba(123, 44, 191, 0.3) !important;
+}
+
+/* 修复所有 Tag 样式 - 强制深色背景 */
+.ant-tag, .ant-tag-has-color {
+  background: rgba(18, 18, 26, 0.95) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: #fff !important;
+  font-family: 'Orbitron', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* 各种颜色的 Tag - 深色半透明背景 + 霓虹色边框和文字 */
+.ant-tag-blue, .ant-tag[data-color="blue"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: var(--cyber-blue) !important;
+  color: var(--cyber-blue) !important;
+  box-shadow: 0 0 5px rgba(58, 134, 255, 0.4) !important;
+}
+
+.ant-tag-green, .ant-tag[data-color="green"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: var(--cyber-cyan) !important;
+  color: var(--cyber-cyan) !important;
+  box-shadow: 0 0 5px rgba(0, 245, 255, 0.4) !important;
+}
+
+.ant-tag-purple, .ant-tag[data-color="purple"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: var(--cyber-purple) !important;
+  color: var(--cyber-purple-light) !important;
+  box-shadow: 0 0 5px rgba(123, 44, 191, 0.4) !important;
+}
+
+.ant-tag-red, .ant-tag[data-color="red"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: var(--cyber-pink) !important;
+  color: var(--cyber-pink) !important;
+  box-shadow: 0 0 5px rgba(255, 0, 110, 0.4) !important;
+}
+
+.ant-tag-orange, .ant-tag[data-color="orange"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: var(--cyber-yellow) !important;
+  color: var(--cyber-yellow) !important;
+  box-shadow: 0 0 5px rgba(255, 190, 11, 0.4) !important;
+}
+
+.ant-tag-yellow, .ant-tag[data-color="yellow"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: #ffd700 !important;
+  color: #ffd700 !important;
+  box-shadow: 0 0 5px rgba(255, 215, 0, 0.4) !important;
+}
+
+.ant-tag-gold, .ant-tag[data-color="gold"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: var(--cyber-yellow) !important;
+  color: var(--cyber-yellow) !important;
+  box-shadow: 0 0 5px rgba(255, 190, 11, 0.4) !important;
+}
+
+.ant-tag-default, .ant-tag[data-color="default"] {
+  background: rgba(10, 10, 15, 0.9) !important;
+  border-color: rgba(123, 44, 191, 0.5) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 5px rgba(123, 44, 191, 0.2) !important;
+}
+
+/* 修复 Tag 内部文字颜色 */
+.ant-tag > * {
+  color: inherit !important;
+}
+
+.ant-modal-content {
+  background: var(--cyber-dark) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+  color: #e0e0e0 !important;
+}
+
+.ant-modal-header {
+  background: rgba(123, 44, 191, 0.2) !important;
+  border-bottom: 1px solid rgba(123, 44, 191, 0.5) !important;
+}
+
+.ant-modal-title {
+  color: var(--cyber-cyan) !important;
+  font-family: 'Orbitron', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+.ant-modal-close {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-modal-close:hover {
+  color: #fff !important;
+}
+
+.ant-input, .ant-input-affix-wrapper {
+  background: rgba(10, 10, 15, 0.8) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: #fff !important;
+  font-family: 'Orbitron', sans-serif !important;
+}
+
+.ant-input::placeholder {
+  color: rgba(224, 224, 224, 0.5) !important;
+}
+
+.ant-input:focus, .ant-input-affix-wrapper:focus {
+  border-color: var(--cyber-purple) !important;
+  box-shadow: var(--glow-purple) !important;
+  background: rgba(10, 10, 15, 0.95) !important;
+}
+
+.ant-select .ant-select-selector {
+  background: rgba(10, 10, 15, 0.8) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: #fff !important;
+  font-family: 'Orbitron', sans-serif !important;
+}
+
+.ant-select-focused .ant-select-selector {
+  border-color: var(--cyber-purple) !important;
+  box-shadow: var(--glow-purple) !important;
+  background: rgba(10, 10, 15, 0.95) !important;
+}
+
+.ant-select-arrow {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-select-item {
+  background: var(--cyber-dark) !important;
+  color: #e0e0e0 !important;
+}
+
+.ant-select-item:hover {
+  background: rgba(123, 44, 191, 0.3) !important;
+}
+
+.ant-select-item-option-selected {
+  background: rgba(123, 44, 191, 0.3) !important;
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-timeline-item-content {
+  color: #e0e0e0 !important;
+  font-family: 'Orbitron', sans-serif !important;
+}
+
+.ant-timeline-item-head {
+  border-color: var(--cyber-cyan) !important;
+  background: var(--cyber-dark) !important;
+}
+
+.ant-empty-description {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* 修复所有 label 和文本颜色 */
+label, .ant-form-item-label, .ant-form-item-label > label,
+.ant-form-item-explain, .ant-form-item-extra,
+.ant-descriptions-item-label, .ant-descriptions-item-content,
+.ant-list-item-meta-title, .ant-list-item-meta-description,
+.ant-comment-content-author-name, .ant-comment-content-author-time,
+.ant-typography, .ant-typography-secondary,
+.ant-steps-item-title, .ant-steps-item-description,
+.ant-tabs-tab, .ant-tabs-tabpane,
+.ant-collapse-header, .ant-collapse-content,
+.ant-tree-node-selected, .ant-tree-title,
+.ant-tree-checkbox + .ant-tree-node-content-wrapper .ant-tree-title,
+.ant-checkbox-wrapper, .ant-radio-wrapper,
+.ant-pagination-item a,
+.ant-breadcrumb a,
+.ant-result-title, .ant-result-subtitle,
+.ant-divider-inner-text,
+.ant-badge-count, .ant-badge-dot,
+.ant-avatar-string,
+.ant-comment-content-author-name a,
+.ant-timeline-item-head,
+.ant-dropdown-menu-item, .ant-dropdown-menu-item > a,
+.ant-dropdown-menu-submenu-title,
+.ant-menu-item, .ant-menu-submenu-title,
+.ant-menu-item a, .ant-menu-submenu-title a,
+.ant-menu-item span, .ant-menu-submenu-title span,
+.ant-form-item-label > label,
+.ant-input-label,
+.ant-form-item-required,
+.ant-form-item-label-col,
+.ant-form-item-control-input-content,
+.ant-message,
+.ant-notification-notice-message,
+.ant-notification-notice-description,
+.ant-popover-inner-content,
+.ant-tooltip-inner,
+.ant-popconfirm-message,
+.ant-modal-confirm-title,
+.ant-modal-confirm-content,
+.ant-alert-message,
+.ant-alert-description {
+  color: #fff !important;
+}
+
+.ant-typography-secondary {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* 修复所有背景和提示框 */
+.ant-modal-mask, .ant-drawer-mask {
+  background: rgba(0, 0, 0, 0.7) !important;
+}
+
+.ant-spin-nested-loading, .ant-spin-container {
+  background: transparent !important;
+}
+
+.ant-row {
+  background: transparent !important;
+}
+
+.ant-col {
+  background: transparent !important;
+}
+
+/* 提示框背景 - 强制深色 */
+.ant-message,
+.ant-message-notice-content,
+.ant-message-notice-content * {
+  background: rgba(18, 18, 26, 0.98) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+  color: #fff !important;
+}
+
+.ant-message-notice-content .anticon {
+  color: var(--cyber-cyan) !important;
+}
+
+/* 不同类型的 message 样式 */
+.ant-message-success {
+  border-color: var(--cyber-cyan) !important;
+}
+
+.ant-message-success .anticon {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-message-error {
+  border-color: var(--cyber-pink) !important;
+}
+
+.ant-message-error .anticon {
+  color: var(--cyber-pink) !important;
+}
+
+.ant-message-warning {
+  border-color: var(--cyber-yellow) !important;
+}
+
+.ant-message-warning .anticon {
+  color: var(--cyber-yellow) !important;
+}
+
+.ant-message-info {
+  border-color: var(--cyber-blue) !important;
+}
+
+.ant-message-info .anticon {
+  color: var(--cyber-blue) !important;
+}
+
+.ant-notification-notice {
+  background: rgba(18, 18, 26, 0.95) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+}
+
+.ant-popover-inner {
+  background: rgba(18, 18, 26, 0.95) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+}
+
+.ant-popover-inner-content {
+  background: transparent !important;
+  color: #fff !important;
+}
+
+.ant-tooltip-inner {
+  background: rgba(10, 10, 15, 0.95) !important;
+  color: #fff !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+}
+
+.ant-popconfirm-message {
+  background: rgba(18, 18, 26, 0.95) !important;
+  color: #fff !important;
+}
+
+.ant-modal-confirm-body {
+  background: transparent !important;
+  color: #fff !important;
+}
+
+.ant-alert {
+  background: rgba(18, 18, 26, 0.95) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: #fff !important;
+}
+
+.ant-alert-message {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-alert-description {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.ant-alert-close-icon {
+  color: #fff !important;
+}
+
+/* 表单提示 */
+.ant-form-item-explain-error {
+  color: var(--cyber-pink) !important;
+}
+
+.ant-form-item-explain-warning {
+  color: var(--cyber-yellow) !important;
+}
+
+/* 修复所有输入框和表单背景 */
+.ant-input, .ant-input-affix-wrapper,
+.ant-input-number,
+.ant-input-textarea,
+.ant-select-selector,
+.ant-cascader-picker,
+.ant-picker, .ant-picker-input > input,
+.ant-mentions,
+.ant-auto-complete {
+  background: rgba(10, 10, 15, 0.8) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  color: #fff !important;
+}
+
+/* 修复 DatePicker 选择器面板 */
+.ant-picker-panel,
+.ant-picker-panel-container,
+.ant-picker-dropdown {
+  background: rgba(18, 18, 26, 0.98) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+}
+
+.ant-picker-panel * {
+  color: #fff !important;
+}
+
+.ant-picker-cell-selected .ant-picker-cell-inner,
+.ant-picker-cell:hover .ant-picker-cell-inner {
+  background: rgba(123, 44, 191, 0.5) !important;
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-picker-today-btn {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-picker-header-view {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-picker-panel .ant-picker-content th {
+  color: var(--cyber-purple-light) !important;
+}
+
+/* 修复 DatePicker 输入框 */
+.ant-picker-input input {
+  color: #fff !important;
+}
+
+.ant-picker-input input::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* 修复 DatePicker 图标 */
+.ant-picker-suffix {
+  color: var(--cyber-cyan) !important;
+}
+
+/* 修复 DatePicker 清除按钮 */
+.ant-picker-clear {
+  background: rgba(18, 18, 26, 0.9) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* 修复 DatePicker 禁用状态 */
+.ant-picker-disabled {
+  background: rgba(18, 18, 26, 0.5) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* 修复 DatePicker 边框聚焦 */
+.ant-picker-focused {
+  border-color: var(--cyber-purple) !important;
+  box-shadow: var(--glow-purple) !important;
+}
+
+.ant-input::placeholder,
+.ant-input-affix-wrapper::placeholder,
+.ant-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* 修复下拉菜单 */
+.ant-select-dropdown,
+.ant-dropdown-menu,
+.ant-cascader-menu,
+.ant-picker-dropdown {
+  background: rgba(18, 18, 26, 0.95) !important;
+  border: 1px solid rgba(123, 44, 191, 0.5) !important;
+  box-shadow: var(--glow-purple) !important;
+}
+
+.ant-select-item,
+.ant-dropdown-menu-item,
+.ant-cascader-menu-item {
+  background: transparent !important;
+  color: #fff !important;
+}
+
+.ant-select-item:hover,
+.ant-dropdown-menu-item:hover,
+.ant-cascader-menu-item:hover {
+  background: rgba(123, 44, 191, 0.3) !important;
+}
+
+.ant-select-item-option-selected {
+  background: rgba(123, 44, 191, 0.3) !important;
+  color: var(--cyber-cyan) !important;
+}
+
+/* 修复分页器 */
+.ant-pagination-item {
+  background: rgba(18, 18, 26, 0.5) !important;
+  border-color: rgba(123, 44, 191, 0.5) !important;
+}
+
+.ant-pagination-item a {
+  color: #fff !important;
+}
+
+.ant-pagination-item-active {
+  background: var(--gradient-purple) !important;
+  border-color: var(--cyber-purple) !important;
+}
+
+.ant-pagination-item-active a {
+  color: #fff !important;
+}
+
+/* 修复步骤条 */
+.ant-steps-item-process .ant-steps-item-icon {
+  background: var(--gradient-purple) !important;
+}
+
+.ant-steps-item-icon {
+  background: rgba(18, 18, 26, 0.5) !important;
+  border-color: rgba(123, 44, 191, 0.5) !important;
+}
+
+.ant-steps-item-icon > .ant-steps-icon {
+  color: #fff !important;
+}
+
+/* 修复标签页 */
+.ant-tabs-tab {
+  background: transparent !important;
+}
+
+.ant-tabs-tab-active {
+  color: var(--cyber-cyan) !important;
+}
+
+.ant-tabs-ink-bar {
+  background: var(--cyber-cyan) !important;
+}
+
+/* 修复折叠面板 */
+.ant-collapse {
+  background: rgba(18, 18, 26, 0.5) !important;
+  border-color: rgba(123, 44, 191, 0.3) !important;
+}
+
+.ant-collapse-item {
+  background: transparent !important;
+}
+
+.ant-collapse-header {
+  background: rgba(123, 44, 191, 0.1) !important;
+  color: #fff !important;
+}
+
+/* 修复树形控件 */
+.ant-tree {
+  background: rgba(18, 18, 26, 0.5) !important;
+  color: #fff !important;
+}
+
+/* 修复复选框和单选框 */
+.ant-checkbox-inner {
+  background: rgba(18, 18, 26, 0.5) !important;
+  border-color: rgba(123, 44, 191, 0.5) !important;
+}
+
+.ant-radio-inner {
+  background: rgba(18, 18, 26, 0.5) !important;
+  border-color: rgba(123, 44, 191, 0.5) !important;
+}
+
+/* 修复徽章 */
+.ant-badge-count {
+  background: var(--cyber-pink) !important;
+}
+
+/* 修复头像 */
+.ant-avatar {
+  background: var(--cyber-purple) !important;
+  color: #fff !important;
+}
+
+/* 标题样式 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Orbitron', sans-serif !important;
+  color: var(--cyber-cyan) !important;
+  text-shadow: var(--glow-cyan);
+}
+
+/* 动画效果 */
+@keyframes cyber-pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(123, 44, 191, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(123, 44, 191, 0.8), 0 0 30px rgba(123, 44, 191, 0.4);
+  }
+}
+
+@keyframes cyber-glow {
+  0%, 100% {
+    text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(0, 245, 255, 0.8), 0 0 30px rgba(0, 245, 255, 0.4);
+  }
+}
+
+.cyber-pulse {
+  animation: cyber-pulse 2s ease-in-out infinite;
+}
+
+.cyber-glow {
+  animation: cyber-glow 2s ease-in-out infinite;
+}
+
+/* 时间轴样式 */
+.timeline-container {
+  position: relative;
+  padding: 20px 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 40px;
+  margin-bottom: 20px;
+  border-left: 2px solid var(--cyber-purple);
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cyber-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.timeline-time {
+  color: var(--cyber-purple-light);
+  font-size: 12px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.timeline-content {
+  color: #e0e0e0;
+  margin-top: 5px;
+}
+
+/* 图表容器 */
+.chart-container {
+  background: rgba(18, 18, 26, 0.5);
+  border: 1px solid rgba(123, 44, 191, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--glow-purple);
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .ant-table {
+    font-size: 13px !important;
+  }
+  
+  .ant-statistic-content {
+    font-size: 22px !important;
+  }
+}
+
+/* 移动端优化 - 隐藏左侧边栏 */
+@media (max-width: 992px) {
+  /* 隐藏桌面端左侧边栏 */
+  .desktop-sider {
+    display: none !important;
+  }
+  
+  /* 隐藏桌面端语言选择器 */
+  .ant-layout-header .ant-select {
+    display: none !important;
+  }
+  
+  /* 移动端下拉菜单样式 */
+  .mobile-menu-dropdown .ant-dropdown-menu {
+    background: var(--cyber-dark) !important;
+    border: 1px solid rgba(123, 44, 191, 0.5) !important;
+    box-shadow: var(--glow-purple) !important;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  
+  .mobile-menu-dropdown .ant-dropdown-menu-item {
+    background: transparent !important;
+    color: #fff !important;
+    border-bottom: 1px solid rgba(123, 44, 191, 0.2) !important;
+  }
+  
+  .mobile-menu-dropdown .ant-dropdown-menu-item:hover {
+    background: rgba(123, 44, 191, 0.3) !important;
+  }
+  
+  .mobile-menu-dropdown .ant-dropdown-menu-item .anticon {
+    color: var(--cyber-cyan) !important;
+  }
+  
+  .mobile-menu-dropdown .ant-dropdown-menu-item-selected {
+    background: rgba(123, 44, 191, 0.4) !important;
+  }
+  
+  .mobile-menu-trigger:hover {
+    background: rgba(123, 44, 191, 0.4) !important;
+    border-color: var(--cyber-purple) !important;
+  }
+  
+  /* 移动端内容区域占满全屏 */
+  .ant-layout {
+    flex-direction: column;
+  }
+}
+
+/* 桌面端显示左侧边栏 */
+@media (min-width: 993px) {
+  .desktop-sider {
+    display: block !important;
+  }
+  
+  .mobile-menu-trigger {
+    display: none !important;
+  }
+}
