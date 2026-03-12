@@ -59,6 +59,7 @@ def parse_sina_news(html):
     """解析新浪财经新闻"""
     import json
     import re
+    from datetime import datetime
     try:
         # 提取 JSON 数据
         match = re.search(r'\{.*\}', html)
@@ -72,8 +73,16 @@ def parse_sina_news(html):
         news_items = []
         for item in data_list:
             try:
-                pub_time = datetime.fromtimestamp(item.get('ctime', 0))
-                time_str = pub_time.strftime('%H:%M')
+                # 使用真实的发布时间
+                ctime = item.get('ctime', 0)
+                if ctime:
+                    pub_time = datetime.fromtimestamp(ctime)
+                    # 转换为 UTC+8 时间
+                    from datetime import timezone, timedelta
+                    pub_time = pub_time.replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=8)))
+                    time_str = pub_time.strftime('%H:%M')
+                else:
+                    time_str = datetime.now().strftime('%H:%M')
                 
                 # 判断影响
                 title = item.get('title', '')
@@ -107,6 +116,7 @@ def parse_eastmoney_news(html):
     """解析东方财富新闻"""
     import json
     import re
+    from datetime import datetime, timezone, timedelta
     try:
         # 提取 JSON 数据（去掉 jQuery 包装）
         match = re.search(r'\{.*\}', html)
@@ -120,8 +130,15 @@ def parse_eastmoney_news(html):
         news_items = []
         for item in data_list:
             try:
-                pub_time = datetime.strptime(item.get('ONTIME', ''), '%Y-%m-%d %H:%M:%S')
-                time_str = pub_time.strftime('%H:%M')
+                # 使用真实的发布时间
+                ontime_str = item.get('ONTIME', '')
+                if ontime_str:
+                    pub_time = datetime.strptime(ontime_str, '%Y-%m-%d %H:%M:%S')
+                    # 转换为 UTC+8 时间
+                    pub_time = pub_time.replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=8)))
+                    time_str = pub_time.strftime('%H:%M')
+                else:
+                    time_str = datetime.now().strftime('%H:%M')
                 
                 title = item.get('TITLE', '')
                 impact = 'neutral'
@@ -168,7 +185,10 @@ def extract_symbols(text):
 
 def get_fallback_news():
     """备用新闻（当 API 都失败时）"""
-    now = datetime.now()
+    from datetime import datetime, timezone, timedelta
+    
+    # 使用 UTC+8 时间
+    now = datetime.now(timezone(timedelta(hours=8)))
     
     return [
         {
