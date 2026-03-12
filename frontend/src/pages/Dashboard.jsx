@@ -89,8 +89,12 @@ function Dashboard() {
   useEffect(() => {
     fetchDashboardData()
     // 每 30 秒刷新一次
-    const interval = setInterval(fetchDashboardData, 30000)
-    return () => clearInterval(interval)
+    const newsInterval = setInterval(fetchNews, 30000)
+    const dashboardInterval = setInterval(fetchDashboardData, 30000)
+    return () => {
+      clearInterval(newsInterval)
+      clearInterval(dashboardInterval)
+    }
   }, [])
 
   const fetchDashboardData = async () => {
