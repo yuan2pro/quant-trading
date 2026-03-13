@@ -327,7 +327,7 @@ function DataSources() {
           description={t('Configure data sources for different markets to fetch real-time market data.')}
           type="info"
           showIcon
-          style={{ display: 'inline-block', maxWidth: '600px' }}
+          style={{ width: '100%' }}
         />
       </div>
 

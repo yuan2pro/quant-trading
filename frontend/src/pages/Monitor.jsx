@@ -224,7 +224,7 @@ function Monitor() {
           }
           type={monitorStatus?.running ? 'success' : 'warning'}
           showIcon
-          style={{ display: 'inline-block', maxWidth: '800px' }}
+          style={{ width: '100%' }}
           action={
             <Space>
               {!monitorStatus?.running ? (

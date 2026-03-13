@@ -181,8 +181,9 @@ function AIChat() {
               overflowY: 'auto', 
               marginBottom: 16,
               padding: '16px',
-              background: '#f5f5f5',
-              borderRadius: '8px'
+              background: 'rgba(18, 18, 26, 0.95)',
+              borderRadius: '8px',
+              border: '1px solid rgba(123, 44, 191, 0.3)'
             }}>
               <List
                 dataSource={messages}
@@ -199,7 +200,7 @@ function AIChat() {
                         icon={<RobotOutlined />} 
                         style={{ 
                           marginRight: 8, 
-                          background: '#722ed1',
+                          background: '#7b2cbf',
                           flexShrink: 0
                         }} 
                       />
@@ -209,13 +210,14 @@ function AIChat() {
                         maxWidth: '70%',
                         padding: '12px 16px',
                         borderRadius: '12px',
-                        background: item.role === 'user' ? '#1890ff' : '#ffffff',
-                        color: item.role === 'user' ? '#ffffff' : '#000000',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                        background: item.role === 'user' ? '#7b2cbf' : 'rgba(123, 44, 191, 0.15)',
+                        color: item.role === 'user' ? '#ffffff' : '#e0e0e0',
+                        boxShadow: '0 2px 8px rgba(123, 44, 191, 0.2)',
+                        border: item.role === 'user' ? '1px solid rgba(123, 44, 191, 0.5)' : '1px solid rgba(123, 44, 191, 0.2)'
                       }}
                     >
                       <Text style={{ 
-                        color: item.role === 'user' ? '#ffffff' : '#000000',
+                        color: item.role === 'user' ? '#ffffff' : '#e0e0e0',
                         whiteSpace: 'pre-wrap',
                         lineHeight: 1.6
                       }}>
