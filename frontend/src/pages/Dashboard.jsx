@@ -31,8 +31,8 @@ function Dashboard() {
   useEffect(() => {
     fetchDashboardData()
     fetchNews()
-    // 每 30 秒刷新一次新闻
-    const newsInterval = setInterval(fetchNews, 30000)
+    // 每 10 秒刷新一次新闻
+    const newsInterval = setInterval(fetchNews, 10000)
     // 每 30 秒刷新一次仪表盘数据
     const dashboardInterval = setInterval(fetchDashboardData, 30000)
     return () => {
@@ -271,47 +271,77 @@ function Dashboard() {
               </Space>
             }
             extra={
-              <Button size="small" onClick={() => window.location.href='/logs'}>
-                查看更多
-              </Button>
+              <Space>
+                <Button 
+                  size="small" 
+                  icon={<ClearOutlined />} 
+                  onClick={fetchNews}
+                  title="刷新新闻"
+                />
+                <Button size="small" onClick={() => window.location.href='/logs'}>
+                  查看更多
+                </Button>
+              </Space>
             }
             loading={newsLoading}
+            bodyStyle={{ padding: '12px' }}
           >
-            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+            <div style={{ height: '260px', overflowY: 'auto', overflowX: 'hidden' }}>
               <Timeline
                 style={{ maxWidth: '100%' }}
-                items={newsList.map((news) => ({
+                items={newsList.slice(0, 10).map((news) => ({
                   key: news.id,
                   color: getImpactColor(news.impact),
                   dot: news.impact === 'positive' ? '🟢' : news.impact === 'negative' ? '🔴' : '🔵',
                   children: (
-                    <Card size="small" style={{ marginBottom: 8, background: 'rgba(123, 44, 191, 0.05)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                            <Text strong style={{ fontSize: 14, color: getImpactColor(news.impact) }}>
+                    <Card 
+                      size="small" 
+                      style={{ 
+                        marginBottom: 8, 
+                        background: 'rgba(123, 44, 191, 0.05)',
+                        border: '1px solid rgba(123, 44, 191, 0.2)'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>
+                            <Text strong style={{ fontSize: 12, color: '#9d4edd' }}>
                               {news.time}
                             </Text>
-                            <Tag color={getImpactColor(news.impact)}>
+                            <Tag color={getImpactColor(news.impact)} style={{ fontSize: 11, margin: 0 }}>
                               {getImpactText(news.impact)}
                             </Tag>
-                            <Tag color="default">{news.source}</Tag>
+                            <Tag color="default" style={{ fontSize: 11, margin: 0 }}>{news.source}</Tag>
                           </div>
-                          <Text style={{ fontSize: 14, lineHeight: 1.6 }}>{news.title}</Text>
+                          <Text style={{ fontSize: 13, lineHeight: 1.5, display: 'block', wordBreak: 'break-word' }}>
+                            {news.title}
+                          </Text>
                           {news.content && (
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 4 }}>
+                            <div 
+                              style={{ 
+                                fontSize: 11,
+                                color: 'rgba(255, 255, 255, 0.65)',
+                                marginTop: 4,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                lineHeight: 1.4
+                              }}
+                            >
                               {news.content}
-                            </Text>
+                            </div>
                           )}
                         </div>
                       </div>
                       {news.symbols && news.symbols.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                           {news.symbols.map((symbol, idx) => (
                             <Tag
                               key={idx}
                               color="purple"
-                              style={{ cursor: 'pointer' }}
+                              style={{ cursor: 'pointer', fontSize: 11, margin: 0 }}
                               onClick={() => handleAddSymbol(symbol)}
                             >
                               + {symbol}
