@@ -12,7 +12,7 @@ router = APIRouter()
 async def get_news(limit: int = 50, db: Session = Depends(get_db)):
     """获取实时财经新闻（从数据库）"""
     try:
-        from app.models import text
+        from sqlalchemy import text
         
         # 从数据库获取 24 小时内的新闻
         result = db.execute(

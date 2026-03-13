@@ -84,8 +84,10 @@ def parse_sina_news(html):
         for item in data_list:
             try:
                 ctime = item.get('ctime', 0)
+                # ctime 可能是字符串，需要转换为整数
                 if ctime:
-                    pub_time = datetime.fromtimestamp(ctime, tz=timezone(timedelta(hours=8)))
+                    ctime_int = int(ctime) if isinstance(ctime, str) else ctime
+                    pub_time = datetime.fromtimestamp(ctime_int, tz=timezone(timedelta(hours=8)))
                 else:
                     pub_time = datetime.now(timezone(timedelta(hours=8)))
                 
