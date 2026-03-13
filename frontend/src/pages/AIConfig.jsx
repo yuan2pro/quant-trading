@@ -347,7 +347,7 @@ function AIConfig() {
           description={t('Configure AI model service providers to enable AI-powered features such as intelligent analysis, automated reporting, and natural language queries.')}
           type="info"
           showIcon
-          style={{ display: 'inline-block', maxWidth: '600px' }}
+          style={{ width: '100%' }}
         />
       </div>
 

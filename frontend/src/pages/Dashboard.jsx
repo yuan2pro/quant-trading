@@ -286,7 +286,7 @@ function Dashboard() {
             loading={newsLoading}
             bodyStyle={{ padding: '12px' }}
           >
-            <div style={{ height: '260px', overflowY: 'auto', overflowX: 'hidden' }}>
+            <div style={{ height: '300px', overflowY: 'auto', overflowX: 'hidden' }}>
               <Timeline
                 style={{ maxWidth: '100%' }}
                 items={newsList.slice(0, 10).map((news) => ({

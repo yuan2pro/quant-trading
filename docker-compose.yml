@@ -56,18 +56,18 @@ services:
       - quant-network
     restart: unless-stopped
 
-  # 数据采集服务
+  # 数据采集服务（新闻采集 - 每 10 秒一次）
   data-collector:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: quant-collector
-    command: python -m app.services.data_collector
+    command: bash app/services/news_collector_daemon.sh
     environment:
       DATABASE_URL: postgresql://quant:quant123@db:5432/quant_trading
     volumes:
       - ./backend:/app
-      - /home/n100/.openclaw/workspace/scripts:/workspace/scripts:ro
+      - ./backend/logs:/app/logs:rw
     depends_on:
       - db
     networks:
