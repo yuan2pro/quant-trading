@@ -3,7 +3,7 @@
 """
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.database import get_db
 
 router = APIRouter()
@@ -30,9 +30,23 @@ async def get_news(limit: int = 50, db: Session = Depends(get_db)):
         
         news_list = []
         for row in rows:
+            # 将 UTC 时间转换为 UTC+8（北京时间）
+            publish_time = row.publish_time
+            if publish_time:
+                # 如果数据库存储的是 UTC 时间，转换为 Asia/Shanghai 时区
+                if publish_time.tzinfo:
+                    # 有时区信息，转换为 UTC+8
+                    cst_time = publish_time.astimezone(timezone(timedelta(hours=8)))
+                else:
+                    # 无时区信息，假设是 UTC 时间，添加 UTC+8 时区
+                    cst_time = publish_time.replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=8)))
+                time_str = cst_time.strftime('%H:%M')
+            else:
+                time_str = datetime.now(timezone(timedelta(hours=8))).strftime('%H:%M')
+            
             news_item = {
                 'id': str(row.id),
-                'time': row.publish_time.strftime('%H:%M') if row.publish_time else datetime.now().strftime('%H:%M'),
+                'time': time_str,
                 'title': row.title,
                 'source': row.source,
                 'impact': row.impact,
