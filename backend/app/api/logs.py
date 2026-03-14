@@ -51,9 +51,22 @@ async def get_logs(
         from sqlalchemy import desc
         
         db = next(get_db())
-        db_logs = db.query(SystemLog).filter(
+        # 先查询所有符合条件的记录用于计算总数
+        query = db.query(SystemLog).filter(
             SystemLog.module == 'data_collector'
-        ).order_by(desc(SystemLog.created_at)).limit(limit).all()
+        )
+        
+        # 如果有关键词，先过滤
+        if keyword:
+            query = query.filter(SystemLog.message.ilike(f'%{keyword}%'))
+        
+        total = query.count()
+        
+        # 分页查询
+        db_logs = query.order_by(desc(SystemLog.created_at))\
+            .offset((page - 1) * page_size)\
+            .limit(page_size)\
+            .all()
         
         for log in db_logs:
             log_entry = {
@@ -66,14 +79,15 @@ async def get_logs(
                 'level': log.level,
                 'message': log.message
             }
-            
-            # 如果有关键词搜索，过滤
-            if keyword and keyword.lower() not in log.message.lower():
-                continue
-            
             logs.append(log_entry)
         
-        return logs
+        return {
+            "items": logs,
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "total_pages": (total + page_size - 1) // page_size
+        }
     else:
         search_dirs = [SYSTEM_LOGS_DIR]
         if not log_type or log_type == 'all':
@@ -127,12 +141,30 @@ async def get_logs(
         "total_pages": (total + page_size - 1) // page_size
     }
 
-@router.get("/{filename}", response_model=LogContent)
-async def get_log_content(filename: str):
+@router.get("/{filename}")
+async def get_log_content(filename: str, db_id: Optional[int] = Query(None, description="数据库日志 ID")):
     """获取量化系统日志文件内容"""
     # 安全检查：防止路径遍历攻击
     if ".." in filename or filename.startswith("/"):
         raise HTTPException(status_code=400, detail="无效的文件名")
+    
+    # 如果是从数据库读取的日志
+    if db_id is not None:
+        from app.database import get_db
+        from app.models import SystemLog
+        
+        db = next(get_db())
+        log = db.query(SystemLog).filter(SystemLog.id == db_id).first()
+        
+        if not log:
+            raise HTTPException(status_code=404, detail="日志记录不存在")
+        
+        return {
+            "filename": filename,
+            "content": log.message,
+            "lines": len(log.message.splitlines()),
+            "modified": log.created_at
+        }
     
     # 在量化系统日志目录中查找
     possible_paths = [
