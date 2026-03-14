@@ -17,6 +17,9 @@ function Dashboard() {
   // 实时新闻数据（从 API 获取）
   const [newsList, setNewsList] = useState([])
   const [newsLoading, setNewsLoading] = useState(false)
+  // 用户滚动状态追踪
+  const [isUserScrolling, setIsUserScrolling] = useState(false)
+  const scrollTimeoutRef = React.useRef(null)
 
   // 格式化数字（K/M 单位）
   const formatNumber = (num) => {
@@ -28,18 +31,55 @@ function Dashboard() {
     return num.toFixed(2)
   }
 
+  // 检测用户滚动状态
+  useEffect(() => {
+    const newsContainer = document.querySelector('.news-timeline-container')
+    if (!newsContainer) return
+
+    const handleScroll = () => {
+      // 用户正在滚动
+      setIsUserScrolling(true)
+      
+      // 清除之前的定时器
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current)
+      }
+      
+      // 2 秒后认为用户停止滚动，恢复自动刷新
+      scrollTimeoutRef.current = setTimeout(() => {
+        setIsUserScrolling(false)
+      }, 2000)
+    }
+
+    newsContainer.addEventListener('scroll', handleScroll)
+    
+    return () => {
+      newsContainer.removeEventListener('scroll', handleScroll)
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current)
+      }
+    }
+  }, [])
+
   useEffect(() => {
     fetchDashboardData()
     fetchNews()
-    // 每 10 秒刷新一次新闻
-    const newsInterval = setInterval(fetchNews, 10000)
+    // 每 10 秒刷新一次新闻（用户未滚动时）
+    const newsInterval = setInterval(() => {
+      if (!isUserScrolling) {
+        fetchNews()
+      }
+    }, 10000)
     // 每 30 秒刷新一次仪表盘数据
     const dashboardInterval = setInterval(fetchDashboardData, 30000)
     return () => {
       clearInterval(newsInterval)
       clearInterval(dashboardInterval)
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current)
+      }
     }
-  }, [])
+  }, [isUserScrolling])
 
   const fetchNews = async () => {
     try {
@@ -268,6 +308,9 @@ function Dashboard() {
               <Space>
                 <Badge count={newsList.length} overflowCount={99} style={{ backgroundColor: '#52c41a' }} />
                 <span>📰 实时新闻</span>
+                {isUserScrolling && (
+                  <Tag color="orange" style={{ fontSize: 11 }}>👆 阅读中</Tag>
+                )}
               </Space>
             }
             extra={
@@ -277,6 +320,7 @@ function Dashboard() {
                   icon={<ClearOutlined />} 
                   onClick={fetchNews}
                   title="刷新新闻"
+                  disabled={isUserScrolling}
                 />
                 <Button size="small" onClick={() => window.location.href='/logs'}>
                   查看更多
@@ -286,7 +330,10 @@ function Dashboard() {
             loading={newsLoading}
             bodyStyle={{ padding: '12px' }}
           >
-            <div style={{ height: '300px', overflowY: 'auto', overflowX: 'hidden' }}>
+            <div 
+              className="news-timeline-container" 
+              style={{ height: '300px', overflowY: 'auto', overflowX: 'hidden' }}
+            >
               <Timeline
                 style={{ maxWidth: '100%' }}
                 items={newsList.slice(0, 10).map((news) => ({

@@ -155,17 +155,27 @@ function Settings() {
     if (!theme) return
 
     const root = document.documentElement
-    root.style.setProperty('--primary-color', theme.colors.primary)
-    root.style.setProperty('--secondary-color', theme.colors.secondary)
-    root.style.setProperty('--accent-color', theme.colors.accent)
-    root.style.setProperty('--background-color', theme.colors.background)
-    root.style.setProperty('--card-color', theme.colors.card)
+    root.style.setProperty('--primary-color', theme.colors.primary, 'important')
+    root.style.setProperty('--secondary-color', theme.colors.secondary, 'important')
+    root.style.setProperty('--accent-color', theme.colors.accent, 'important')
+    root.style.setProperty('--background-color', theme.colors.background, 'important')
+    root.style.setProperty('--card-color', theme.colors.card, 'important')
+    
+    // 强制浏览器重新计算样式
+    root.style.display = 'none'
+    root.offsetHeight // 触发重排
+    root.style.display = ''
   }
 
   // 初始化主题
   useEffect(() => {
     applyTheme(selectedTheme)
   }, [])
+
+  // 监听主题变化，确保切换后立即生效
+  useEffect(() => {
+    applyTheme(selectedTheme)
+  }, [selectedTheme])
 
   return (
     <div>
