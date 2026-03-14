@@ -172,7 +172,29 @@ const resources = {
       'Keep your API key secure': '请妥善保管 API Key，不要泄露',
       'Please enter Base URL': '请输入 Base URL',
       'Please enter API Key': '请输入 API Key',
-      'Please enter Deployment Name': '请输入 Deployment Name'
+      'Please enter Deployment Name': '请输入 Deployment Name',
+      // 补充缺失的翻译 key
+      'Operation failed': '操作失败',
+      'Delete failed': '删除失败',
+      'Toggle failed': '切换失败',
+      'Testing connection...': '正在测试连接...',
+      'Status updated': '状态已更新',
+      'API Configuration': 'API 配置',
+      'Configure data sources for different markets to fetch real-time market data.': '配置不同市场的数据源，获取实时行情数据',
+      'Add Data Source': '添加数据源',
+      'Edit Data Source': '编辑数据源',
+      'Market Type': '市场类型',
+      'Data Source Name': '数据源名称',
+      'Priority': '优先级',
+      'Higher priority will be used first': '优先级高的数据源会优先使用',
+      'No data source configurations': '暂无数据源配置',
+      'Testing connection': '正在测试连接',
+      'Connection successful': '连接成功',
+      'Connection failed': '连接失败',
+      'Base URL': '基础 URL',
+      'Description': '描述',
+      'Select Market': '选择市场',
+      'Select Data Source': '选择数据源'
     }
   },
   'zh-TW': {
