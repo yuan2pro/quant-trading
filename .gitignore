@@ -48,3 +48,17 @@ temp/
 *.bak
 *.backup
 *.old
+
+# Data directory (keep schema, ignore actual data)
+data/*.db
+data/*.mv.db
+data/postgres/
+data/csv/
+data/cache/
+
+# Test coverage
+.coverage
+htmlcov/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
